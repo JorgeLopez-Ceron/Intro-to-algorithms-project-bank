@@ -70,23 +70,32 @@ class UnsortedListPQ:
     """Baseline priority queue: an unsorted list."""
 
     def __init__(self):
-        self.items = []
+        self.Q = []
 
     def __len__(self):
-        return len(self.items)
+        return len(self.Q)
 
     def insert(self, item):
         # TODO: append the item to the list
-        append_item = self.items.append(item)
+        append_item = self.Q.append(item)
         
     def delete_min(self):
         # TODO: find the index of the smallest item with one scan
         # TODO: swap it with the last item, then pop and return it
+        if len(self.Q) == 0:
         if len(self.items) == 0:
             raise IndexError("List is empty")
 
         min_index = 0
 
+        for i in range(1, len(self.Q)):
+            if self.Q[i] < self.Q[min_index]:
+                min_index = i
+
+        self.Q[min_index], self.Q[-1] = (
+                self.Q[-1], self.Q[min_index]
+            )
+        return self.Q.pop()
         for i in range(1, len(self.items)):
             if self.items[i] < self.items[min_index]:
                 min_index = i
@@ -132,8 +141,8 @@ def on_arrival(bank, t, i):
     # TODO: if a teller is free: take the fastest free teller from bank.free and call start_service
     # TODO: otherwise: set the status to "waiting", insert (PRIORITY[c.cls], c.arrival, i) into bank.waiting, and insert the event (t + bank.patience, ABANDON, i, i)
 
-    if bank.free:
-        _, j = bank.free.extract_min()
+    if len (bank.free) > 0:
+        _, j = bank.free.delete_min()
         start_service(bank, t, i , j)
     else:
         bank.status[i] = "waiting"
