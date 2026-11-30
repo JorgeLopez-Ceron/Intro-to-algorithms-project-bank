@@ -29,7 +29,7 @@ class MinHeap:
         append_item = self.Q.append(item)
         i = len(self.Q) - 1
         parent = (i - 1) // 2
-        
+
         # TODO: heapify up: swap it with its parent (i - 1) // 2 while it is smaller
         
         while i > 0 and self.Q[i] < self.Q[parent]:
@@ -77,8 +77,8 @@ class UnsortedListPQ:
 
     def insert(self, item):
         # TODO: append the item to the list
-        raise NotImplementedError()
-
+        append_item = self.items.append(item)
+        
     def delete_min(self):
         # TODO: find the index of the smallest item with one scan
         # TODO: swap it with the last item, then pop and return it
@@ -119,7 +119,10 @@ def start_service(bank, t, i, j):
     """Teller j starts serving customer i at minute t."""
     # TODO: set bank.status[i] = "served" and call bank.log.start(t, customer, teller)
     # TODO: insert the completion event (t + service time of teller j, COMPLETION, j, i) into bank.events
-    raise NotImplementedError()
+
+    bank.status[i] = "served"
+    bank.log.start(t, bank.customers[i], bank.tellers[j])
+    bank.events.insert((t + bank.tellers[j].service_time, COMPLETION, j, i))
 
 
 def on_arrival(bank, t, i):
@@ -128,7 +131,14 @@ def on_arrival(bank, t, i):
     bank.log.arrival(t, c)
     # TODO: if a teller is free: take the fastest free teller from bank.free and call start_service
     # TODO: otherwise: set the status to "waiting", insert (PRIORITY[c.cls], c.arrival, i) into bank.waiting, and insert the event (t + bank.patience, ABANDON, i, i)
-    raise NotImplementedError()
+
+    if bank.free:
+        _, j = bank.free.extract_min()
+        start_service(bank, t, i , j)
+    else:
+        bank.status[i] = "waiting"
+        bank.waiting.insert((PRIORITY[c.cls], c.arrival, i))
+        bank.events.insert((t + bank.patience, ABANDON, i, i))
 
 
 def on_completion(bank, t, j, i):
