@@ -83,6 +83,7 @@ class UnsortedListPQ:
         # TODO: find the index of the smallest item with one scan
         # TODO: swap it with the last item, then pop and return it
         if len(self.Q) == 0:
+        if len(self.items) == 0:
             raise IndexError("List is empty")
 
         min_index = 0
@@ -95,6 +96,14 @@ class UnsortedListPQ:
                 self.Q[-1], self.Q[min_index]
             )
         return self.Q.pop()
+        for i in range(1, len(self.items)):
+            if self.items[i] < self.items[min_index]:
+                min_index = i
+
+            self.items[min_index], self.items[-1] = (
+                self.items[-1], self.items[min_index]
+            )
+            return self.items.pop()
 
 
 # ============================================================================
@@ -147,15 +156,21 @@ def on_completion(bank, t, j, i):
     # TODO: take entries from bank.waiting until you find a customer whose status is still "waiting" (skip customers who left)
     # TODO: if you find one: teller j serves that customer now (start_service)
     # TODO: otherwise: teller j becomes free: insert (service_time, j) into bank.free
-    raise NotImplementedError()
+    while len(bank.waiting) > 0:
+        priority, arrival, next_i = bank.waiting.delete_min()
+
+        if bank.status[next_i] == "waiting":
+            start_service(bank, t, next_i, j)
+            return
+    bank.free.insert((bank.tellers[j].service_time, j))
+
 
 
 def on_abandon(bank, t, i):
     """Customer i's patience ends at minute t."""
-    # TODO: only if the customer is still "waiting": set the status to "abandoned" and call bank.log.abandon(t, customer)
-    # TODO: a customer who is already served does nothing
-    raise NotImplementedError()
-
+    if bank.status[i] == "waiting":
+        bank.status[i] = "abandoned"
+        bank.log.abandon(t, bank.customers[i])
 
 def simulate(tellers, customers, patience, PQ=None, keep_events=True):
     """Run the whole simulation and return the EventLog (provided)."""
